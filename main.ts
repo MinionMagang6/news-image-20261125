@@ -5,7 +5,15 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const src = new URL('./entry.png', import.meta.url);
+if (!existsSync(src)) throw new Error(`source image not found: ${src.pathname}`);
+
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+mkdirSync(outDir, { recursive: true });
+
+const dest = join(outDir, 'entry.png');
+copyFileSync(src, dest);
+console.log(`copied ${statSync(dest).size} bytes to ${dest}`);
